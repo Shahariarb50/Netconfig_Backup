@@ -1,0 +1,70 @@
+# Network Configuration Backup
+
+React + Express + MySQL application for keeping switch/router configuration backups, pushing backup files to GitHub, and restoring configurations to replacement devices through SSH, Telnet, or serial console.
+
+## Features
+
+- Admin-only user creation
+- Login with JWT authentication
+- Profile and password update
+- Device inventory for switches and routers
+- SSH, Telnet, and serial connection profiles
+- Serial port auto-detection endpoint
+- Pull running configuration from devices and save versioned backups
+- Compare/latest-change status through content hashes
+- Push backup files to a GitHub repository
+- Restore a saved local or GitHub-backed configuration to a replacement device
+- Command terminal endpoint for controlled configuration commands
+
+## Setup
+
+1. Create a MySQL database:
+
+```sql
+CREATE DATABASE netconfig_backup CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+2. Import schema:
+
+```bash
+mysql -u root -p netconfig_backup < server/database/schema.sql
+```
+
+3. Copy environment file:
+
+```bash
+copy server\.env.example server\.env
+```
+
+4. Edit `server/.env` with MySQL, JWT, and optional GitHub settings.
+
+5. Install dependencies and run:
+
+```bash
+npm run install:all
+npm run dev
+```
+
+Client: `http://localhost:5173`
+
+API: `http://localhost:4000`
+
+## First Admin
+
+When no users exist, call:
+
+```http
+POST /api/auth/bootstrap-admin
+```
+
+After the first admin exists, only admins can create users from the app.
+
+## Device Notes
+
+Different vendors use different commands. The app stores command templates per device:
+
+- Backup command: default `show running-config`
+- Restore mode command: default `configure terminal`
+- Save command: default `write memory`
+
+For MikroTik, Juniper, Huawei, or other devices, adjust those commands in the device form before backup/restore.
