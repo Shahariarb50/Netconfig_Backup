@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
@@ -8,7 +8,7 @@ import backupRoutes from './routes/backups.js';
 import auditRoutes from './routes/audit.js';
 import agentRoutes from './routes/agent.js';
 import templateRoutes from './routes/templates.js';
-import { pool } from './db.js';
+import { isUsingFallback, query } from './db.js';
 
 dotenv.config();
 
@@ -20,8 +20,12 @@ app.use(express.json({ limit: '10mb' }));
 app.use(rateLimit({ windowMs: 60_000, max: 240 }));
 
 app.get('/api/health', async (req, res) => {
-  await pool.query('SELECT 1');
-  res.json({ ok: true, database: 'connected' });
+  await query('SELECT 1');
+  res.json({ ok: true, database: isUsingFallback() ? 'json-fallback' : 'connected' });
+});
+
+app.get('/', (req, res) => {
+  res.send('NetConfig Backup Backend is running');
 });
 
 app.use('/api/auth', authRoutes);

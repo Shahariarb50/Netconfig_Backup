@@ -1,0 +1,293 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Administrator",
+      "email": "admin@local",
+      "password_hash": "$2a$12$ze9Q.aV.KC7qASpn5I0hdudbYSeSZ5Q6Kq4MqcnnIFkSSRBUIWTk2",
+      "role": "admin",
+      "phone": null,
+      "notes": "Auto-created for local setup",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:12",
+      "updated_at": "2026-05-08 20:58:12"
+    }
+  ],
+  "devices": [
+    {
+      "id": 1,
+      "name": "AB4-7th-Floor",
+      "hostname": null,
+      "ip_address": "192.168.140.156",
+      "device_type": "switch",
+      "vendor": "CISCO",
+      "model": "",
+      "site": null,
+      "protocol": "ssh",
+      "port": 22,
+      "connection_source": "",
+      "serial_path": "",
+      "baud_rate": 9600,
+      "username": "admin",
+      "password_cipher": "087382ba6095327feb8dbdd0:d605810282c82624cdfa9ce3749601f7:79836844813db6",
+      "enable_password_cipher": null,
+      "backup_command": "show running-config",
+      "restore_mode_command": "configure terminal",
+      "save_command": "write memory",
+      "notes": "",
+      "created_by": 1,
+      "created_at": "2026-05-08 21:02:41",
+      "updated_at": "2026-05-08 21:06:42"
+    }
+  ],
+  "config_backups": [
+    {
+      "id": 1,
+      "device_id": 1,
+      "content": "AB4-9200-F6-1G>enable\r\nPassword: \r\nAB4-9200-F6-1G#terminal length 0\r\nAB4-9200-F6-1G#show running-config\r\nBuilding configuration...\r\n\r\nCurrent configuration : 11185 bytes\r\n!\r\n! Last configuration change at 05:13:22 UTC Mon May 4 2026 by admin\r\n!\r\nversion 16.9\r\nno service pad\r\nservice timestamps debug datetime msec\r\nservice timestamps log datetime msec localtime show-timezone\r\nservice password-encryption\r\nservice call-home\r\nno platform punt-keepalive disable-kernel-core\r\n!\r\nhostname AB4-9200-F6-1G\r\n!\r\n!\r\nvrf definition Mgmt-vrf\r\n !\r\n address-family ipv4\r\n exit-address-family\r\n !\r\n address-family ipv6\r\n exit-address-family\r\n!\r\nenable secret 5 $1$FMbC$PlXzewGME94frbNcsDhY3/\r\nenable password 7 02050D4808090977\r\n!\r\n!\r\n!\r\n!\r\nno aaa new-model\r\nswitch 1 provision c9200l-24t-4g\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\nip arp entry learn 10240\r\n!\r\nip domain name diu.edu.bd\r\n!\r\n!\r\n!\r\nlogin on-success log\r\ncall-home\r\n ! If contact email address in call-home is configured as sch-smart-licensing@cisco.com\r\n ! the email address configured in Cisco Smart License Portal will be used as contact email address to send SCH notifications.\r\n contact-email-addr sch-smart-licensing@cisco.com\r\n profile \"CiscoTAC-1\"\r\n  active\r\n  destination transport-method http\r\n  no destination transport-method email\r\n!\r\ncrypto pki trustpoint SLA-TrustPoint\r\n enrollment pkcs12\r\n revocation-check crl\r\n!\r\ncrypto pki trustpoint TP-self-signed-165332832\r\n enrollment selfsigned\r\n subject-name cn=IOS-Self-Signed-Certificate-165332832\r\n revocation-check none\r\n rsakeypair TP-self-signed-165332832\r\n!\r\n!\r\ncrypto pki certificate chain SLA-TrustPoint\r\n certificate ca 01\r\n  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030 \r\n  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363 \r\n  6F204C69 63656E73 696E6720 526F6F74 20434130 1E170D31 33303533 30313934 \r\n  3834375A 170D3338 30353330 31393438 34375A30 32310E30 0C060355 040A1305 \r\n  43697363 6F312030 1E060355 04031317 43697363 6F204C69 63656E73 696E6720 \r\n  526F6F74 20434130 82012230 0D06092A 864886F7 0D010101 05000382 010F0030 \r\n  82010A02 82010100 A6BCBD96 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D \r\n  CBB4C798 212AA147 C655D8D7 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520 \r\n  1C394D78 462EF239 C659F715 B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE \r\n  4AA4E80D DB6FD1C9 60B1FD18 FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC \r\n  7390A3EB 2B5436AD C847A2C5 DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188 \r\n  68E69491 20F320E7 948E71D7 AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7 \r\n  C7479096 B4CB2D62 EA2F505D C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191 \r\n  C55F0D76 61F9A4CD 3D992327 A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44 \r\n  DFC7C6CF 04DD7FD1 02030100 01A34230 40300E06 03551D0F 0101FF04 04030201 \r\n  06300F06 03551D13 0101FF04 05300301 01FF301D 0603551D 0E041604 1449DC85 \r\n  4B3D31E5 1B3E6A17 606AF333 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500 \r\n  03820101 00507F24 D3932A66 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905 \r\n  604EDCDE FF4FED2B 77FC460E CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B \r\n  D98987BF E40CBD9E 1AECA0C2 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8 \r\n  467A3DF4 4D565700 6ADF0F0D CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C \r\n  7CA7B7E6 C1AF74F6 152E99B7 B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B \r\n  5FB0DA06 B92AFE7F 494E8A9E 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678 \r\n  80DDCD16 D6BACECA EEBC7CF9 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB \r\n  418616A9 4093E049 4D10AB75 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0 \r\n  D697DF7F 28\r\n  \tquit\r\ncrypto pki certificate chain TP-self-signed-165332832\r\n certificate self-signed 01\r\n  3082032E 30820216 A0030201 02020101 300D0609 2A864886 F70D0101 05050030 \r\n  30312E30 2C060355 04031325 494F532D 53656C66 2D536967 6E65642D 43657274 \r\n  69666963 6174652D 31363533 33323833 32301E17 0D323330 32323030 39333135 \r\n  395A170D 33303031 30313030 30303030 5A303031 2E302C06 03550403 1325494F \r\n  532D5365 6C662D53 69676E65 642D4365 72746966 69636174 652D3136 35333332 \r\n  38333230 82012230 0D06092A 864886F7 0D010101 05000382 010F0030 82010A02 \r\n  82010100 95E7964B 94C99057 72678E5C 40728713 4555810B C835555E 305DE377 \r\n  B085D081 6C8F3CE4 408E7142 CAC1F2CC E0211C19 81D8D54F 1300D216 269EE3CC \r\n  AD523FC5 7A104301 EA1369D4 BF62EE7C 5AB7BF6F F8F96BE0 B5F95626 744AB5B5 \r\n  6A704C70 62CB45A5 CC28B614 2DB1B21C 47A3EC06 D686778B 045ADDD9 09E0544D \r\n  5206B222 6AC12608 35265418 527BA87E 0408ABD0 E30F1FAC 1E915E63 8AC00C86 \r\n  0CB93A76 8735E24A 77B90A34 E9902382 5CAD4AB2 B8393DB4 5E30EDE7 C6A2B38D \r\n  F39371C1 0F8C03EE B81A3408 17B95ACF A4DC6EB1 DDD9E5DC 969DDAED 33FC39BC \r\n  4735EC58 7533D701 E04ECB47 A3661737 41EB9B11 8DEE578A 9FFC9DA4 10A6EF6F \r\n  FF2D73AD 02030100 01A35330 51300F06 03551D13 0101FF04 05300301 01FF301F \r\n  0603551D 23041830 1680146D DB41E6FD 0D720A13 2D31D242 BE7D2D36 5AAFCA30 \r\n  1D060355 1D0E0416 04146DDB 41E6FD0D 720A132D 31D242BE 7D2D365A AFCA300D \r\n  06092A86 4886F70D 01010505 00038201 01006943 8305B41C CB8CAC30 0925A0C7 \r\n  AC0C11E0 1F7864F9 7DCF265A B238F7AF 671F357E 7E6BA1C3 877EECF8 3A0E5F35 \r\n  05C77A63 FE0D6918 7C6BED19 B29A01D2 B7E47E95 D42E1DA3 A2108795 466FC400 \r\n  395A8979 EFD82FEB A16A42D6 AE8E749B F58AA68C ACF40C4D A3546703 A1EB88AC \r\n  01AC8C95 D9D68E7A 685057ED 038C52F5 D1627888 2BB08130 BFE65DB2 B0034ACE \r\n  9D65FFDD 24736F12 6226C6D7 13AFDC4D DC272B50 89234221 274313A3 6F6A9FBC \r\n  CE9D0E6E 3A2B8DFE 199E9C10 08DB7DAA 55EF134A 6DAAF5F8 27D22A34 A93CC65C \r\n  2E9259E7 FF5F3DC7 2301DBA7 58BBC762 8C22CED4 BF2ADAF9 F2183E68 7EE6AD6D \r\n  1EA75885 6D452E6F 998A9C6F 2A6E62DC 947F\r\n  \tquit\r\n!\r\nlicense boot level network-essentials addon dna-essentials\r\n!\r\n!\r\ndiagnostic bootup level minimal\r\n!\r\nspanning-tree mode rapid-pvst\r\nspanning-tree extend system-id\r\n!\r\nerrdisable recovery cause udld\r\nerrdisable recovery cause bpduguard\r\nerrdisable recovery cause security-violation\r\nerrdisable recovery cause channel-misconfig\r\nerrdisable recovery cause pagp-flap\r\nerrdisable recovery cause dtp-flap\r\nerrdisable recovery cause link-flap\r\nerrdisable recovery cause sfp-config-mismatch\r\nerrdisable recovery cause gbic-invalid\r\nerrdisable recovery cause l2ptguard\r\nerrdisable recovery cause psecure-violation\r\nerrdisable recovery cause port-mode-failure\r\nerrdisable recovery cause dhcp-rate-limit\r\nerrdisable recovery cause pppoe-ia-rate-limit\r\nerrdisable recovery cause mac-limit\r\nerrdisable recovery cause vmps\r\nerrdisable recovery cause storm-control\r\nerrdisable recovery cause inline-power\r\nerrdisable recovery cause arp-inspection\r\nerrdisable recovery cause loopback\r\nerrdisable recovery cause psp\r\nerrdisable recovery interval 30\r\n!\r\nusername admin password 7 060506324F410F4F\r\n!\r\nredundancy\r\n mode sso\r\n!\r\n!\r\n!\r\nclass-map match-any system-cpp-police-topology-control\r\n  description Topology control\r\nclass-map match-any system-cpp-police-sw-forward\r\n  description Sw forwarding, L2 LVX data, LOGGING\r\nclass-map match-any system-cpp-default\r\n  description Inter FED, EWLC control, EWLC data\r\nclass-map match-any system-cpp-police-sys-data\r\n  description Learning cache ovfl, High Rate App, Exception, EGR Exception, NFL SAMPLED DATA, RPF Failed\r\nclass-map match-any system-cpp-police-punt-webauth\r\n  description Punt Webauth\r\nclass-map match-any system-cpp-police-l2lvx-control\r\n  description L2 LVX control packets\r\nclass-map match-any system-cpp-police-forus\r\n  description Forus Address resolution and Forus traffic\r\nclass-map match-any system-cpp-police-multicast-end-station\r\n  description MCAST END STATION\r\nclass-map match-any system-cpp-police-multicast\r\n  description Transit Traffic and MCAST Data\r\nclass-map match-any system-cpp-police-l2-control\r\n  description L2 control\r\nclass-map match-any system-cpp-police-dot1x-auth\r\n  description DOT1X Auth\r\nclass-map match-any system-cpp-police-data\r\n  description ICMP redirect, ICMP_GEN and BROADCAST\r\nclass-map match-any system-cpp-police-stackwise-virt-control\r\n  description Stackwise Virtual\r\nclass-map match-any non-client-nrt-class\r\nclass-map match-any system-cpp-police-routing-control\r\n  description Routing control and Low Latency\r\nclass-map match-any system-cpp-police-protocol-snooping\r\n  description Protocol snooping\r\nclass-map match-any system-cpp-police-dhcp-snooping\r\n  description DHCP snooping\r\nclass-map match-any system-cpp-police-system-critical\r\n  description System Critical and Gold Pkt\r\n!\r\npolicy-map system-cpp-policy\r\n!\r\n! \r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\ninterface GigabitEthernet0/0\r\n vrf forwarding Mgmt-vrf\r\n no ip address\r\n shutdown\r\n negotiation auto\r\n!\r\ninterface GigabitEthernet1/0/1\r\n switchport access vlan 60\r\n switchport mode access\r\n speed auto 1000\r\n!\r\ninterface GigabitEthernet1/0/2\r\n description dynamic\r\n switchport access vlan 180\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/3\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/4\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/5\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/6\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/7\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/8\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/9\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/10\r\n switchport access vlan 180\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/11\r\n description T-link\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/12\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/13\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/14\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/15\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/16\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/17\r\n switchport access vlan 145\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/18\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/19\r\n switchport access vlan 227\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/20\r\n switchport access vlan 242\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/21\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/22\r\n switchport access vlan 242\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/23\r\n description IP Phone Sw\r\n switchport access vlan 192\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/0/24\r\n switchport access vlan 180\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/1/1\r\n switchport mode trunk\r\n!\r\ninterface GigabitEthernet1/1/2\r\n!\r\ninterface GigabitEthernet1/1/3\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface GigabitEthernet1/1/4\r\n switchport access vlan 156\r\n switchport mode access\r\n!\r\ninterface Vlan1\r\n no ip address\r\n shutdown\r\n!\r\ninterface Vlan140\r\n ip address 192.168.140.156 255.255.255.0\r\n!\r\ninterface Vlan223\r\n no ip address\r\n!\r\nip default-gateway 192.168.140.1\r\nip forward-protocol nd\r\nip http server\r\nip http authentication local\r\nip http secure-server\r\n!\r\n!\r\nlogging source-interface Vlan140\r\nlogging host 192.168.180.60 transport udp port 5514\r\n!\r\nsnmp-server community diu RO\r\n!\r\ncontrol-plane\r\n service-policy input system-cpp-policy\r\n!\r\n!\r\nline con 0\r\n stopbits 1\r\nline aux 0\r\n stopbits 1\r\nline vty 0 4\r\n password 7 106D000A0618145D\r\n login local\r\n transport input telnet\r\nline vty 5 15\r\n login local\r\n transport input ssh\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\n!\r\nend\r\n\r\nAB4-9200-F6-1G#",
+      "content_hash": "cb8e0341faf30ebfa6177c45421bfbb1beaaa27be170b4d17acbce45bad8705e",
+      "source": "device",
+      "github_path": null,
+      "github_commit": null,
+      "notes": null,
+      "created_by": 1,
+      "created_at": "2026-05-08 21:16:20"
+    }
+  ],
+  "device_actions": [
+    {
+      "id": 1,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.create",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:02:41"
+    },
+    {
+      "id": 2,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.update",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:03:35"
+    },
+    {
+      "id": 3,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.update",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:04:03"
+    },
+    {
+      "id": 5,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.update",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:06:42"
+    },
+    {
+      "id": 7,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.command",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:10:04"
+    },
+    {
+      "id": 10,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.command",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-08 21:12:35"
+    },
+    {
+      "id": 12,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.pull",
+      "status": "success",
+      "message": "Template: Cisco IOS",
+      "created_at": "2026-05-08 21:16:20"
+    },
+    {
+      "id": 22,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.pull",
+      "status": "failed",
+      "message": "GitHub repository not found or private access is missing. Verify GIT_REMOTE_URL and GitHub credentials.",
+      "created_at": "2026-05-08 21:40:34"
+    },
+    {
+      "id": 23,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 7",
+      "created_at": "2026-05-08 21:42:10"
+    },
+    {
+      "id": 24,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 6",
+      "created_at": "2026-05-08 21:42:13"
+    },
+    {
+      "id": 25,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 5",
+      "created_at": "2026-05-08 21:42:16"
+    },
+    {
+      "id": 26,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 4",
+      "created_at": "2026-05-08 21:42:19"
+    },
+    {
+      "id": 27,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 3",
+      "created_at": "2026-05-08 21:42:22"
+    },
+    {
+      "id": 28,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 2",
+      "created_at": "2026-05-08 21:42:25"
+    },
+    {
+      "id": 29,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.pull",
+      "status": "failed",
+      "message": "GitHub repository not found or private access is missing. Verify GIT_REMOTE_URL and GitHub credentials.",
+      "created_at": "2026-05-08 21:42:47"
+    },
+    {
+      "id": 30,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "backup.delete",
+      "status": "success",
+      "message": "Deleted backup 8",
+      "created_at": "2026-05-08 21:43:16"
+    },
+    {
+      "id": 31,
+      "device_id": null,
+      "user_id": 1,
+      "action": "template.delete",
+      "status": "success",
+      "message": "H3C any",
+      "created_at": "2026-05-08 21:43:57"
+    }
+  ],
+  "vendor_templates": [
+    {
+      "id": 1,
+      "name": "BDCOM Switch",
+      "vendor": "BDCOM",
+      "device_type": "switch",
+      "paging_commands": "terminal length 0",
+      "backup_commands": "show running-config\nshow startup-config\nshow configuration",
+      "restore_mode_command": "configure terminal",
+      "save_command": "write memory",
+      "notes": "BDCOM devices usually use Cisco-like CLI. Add model-specific commands here if needed.",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:00",
+      "updated_at": "2026-05-08 20:58:00"
+    },
+    {
+      "id": 2,
+      "name": "Cisco IOS",
+      "vendor": "Cisco",
+      "device_type": "any",
+      "paging_commands": "terminal length 0",
+      "backup_commands": "show running-config\nshow startup-config",
+      "restore_mode_command": "configure terminal",
+      "save_command": "write memory",
+      "notes": "Cisco IOS style backup profile.",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:00",
+      "updated_at": "2026-05-08 20:58:00"
+    },
+    {
+      "id": 3,
+      "name": "Huawei VRP",
+      "vendor": "Huawei",
+      "device_type": "any",
+      "paging_commands": "screen-length 0 temporary",
+      "backup_commands": "display current-configuration",
+      "restore_mode_command": "system-view",
+      "save_command": "save",
+      "notes": "Huawei VRP style backup profile.",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:00",
+      "updated_at": "2026-05-08 20:58:00"
+    },
+    {
+      "id": 4,
+      "name": "Juniper Junos",
+      "vendor": "Juniper",
+      "device_type": "any",
+      "paging_commands": "set cli screen-length 0",
+      "backup_commands": "show configuration",
+      "restore_mode_command": "configure",
+      "save_command": "commit",
+      "notes": "Juniper Junos style backup profile.",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:00",
+      "updated_at": "2026-05-08 20:58:00"
+    },
+    {
+      "id": 5,
+      "name": "MikroTik RouterOS",
+      "vendor": "MikroTik",
+      "device_type": "any",
+      "paging_commands": "/terminal pager disabled",
+      "backup_commands": "/export",
+      "restore_mode_command": "",
+      "save_command": "",
+      "notes": "MikroTik RouterOS export profile.",
+      "created_by": null,
+      "created_at": "2026-05-08 20:58:00",
+      "updated_at": "2026-05-08 20:58:00"
+    }
+  ],
+  "meta": {
+    "nextIds": {
+      "users": 2,
+      "devices": 2,
+      "config_backups": 9,
+      "device_actions": 32,
+      "vendor_templates": 7
+    }
+  }
+}

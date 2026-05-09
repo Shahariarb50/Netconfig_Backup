@@ -2,7 +2,7 @@ import express from 'express';
 import { query } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { encryptSecret } from '../services/crypto.js';
-import { autoSelectSerialPort, listSerialPorts, runDeviceCommand, testDeviceConnection } from '../services/deviceConnection.js';
+import { autoSelectSerialPort, listSerialPorts, runDeviceCommand, runDeviceCommandSequence, testDeviceConnection } from '../services/deviceConnection.js';
 import { audit } from '../services/audit.js';
 import { enqueueAgentJob } from '../services/agentJobs.js';
 import { attachTemplateToDevice } from '../services/vendorTemplates.js';
@@ -131,9 +131,15 @@ router.post('/:id/test-command', async (req, res) => {
   if (!rows.length) return res.status(404).json({ message: 'Device not found' });
   const device = await attachTemplateToDevice(rows[0]);
   try {
+    const requestedCommand = String(req.body.command || device.backup_command || '').trim();
+    const autoPagedCommands = /show\s+(running-config|startup-config)|display\s+current-configuration|show\s+configuration/i.test(requestedCommand)
+      ? ['terminal length 0', requestedCommand]
+      : null;
     const output = device.connection_source === 'local_agent'
-      ? await enqueueAgentJob(device.id, 'command', { command: req.body.command || device.backup_command })
-      : await runDeviceCommand(device, req.body.command || device.backup_command);
+      ? await enqueueAgentJob(device.id, 'command', { command: requestedCommand })
+      : autoPagedCommands
+        ? await runDeviceCommandSequence(device, autoPagedCommands)
+        : await runDeviceCommand(device, requestedCommand);
     await audit({ deviceId: req.params.id, userId: req.user.id, action: 'device.command', status: 'success' });
     res.json({ output });
   } catch (error) {

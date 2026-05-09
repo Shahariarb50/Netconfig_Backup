@@ -18,6 +18,7 @@ const emptyDevice = {
   baudRate: 9600,
   username: '',
   password: '',
+  enablePassword: '',
   backupCommand: 'show running-config',
   restoreModeCommand: 'configure terminal',
   saveCommand: 'write memory',
@@ -240,7 +241,8 @@ export default function App() {
                 connectionSource: device.connection_source || 'server',
                 serialPath: device.serial_path,
                 baudRate: device.baud_rate,
-                password: ''
+                password: '',
+                enablePassword: ''
               });
             }}
             onNew={() => { setSelectedDevice(null); setDeviceForm(emptyDevice); }}
@@ -433,6 +435,7 @@ function DevicesView({ devices, deviceStatuses, templates, deviceForm, setDevice
             <Input label="Username" value={deviceForm.username} onChange={(username) => setDeviceForm({ ...deviceForm, username })} />
             <Input label="Password" type="password" value={deviceForm.password} onChange={(password) => setDeviceForm({ ...deviceForm, password })} />
           </div>
+          <Input label="Enable password" type="password" value={deviceForm.enablePassword} onChange={(enablePassword) => setDeviceForm({ ...deviceForm, enablePassword })} />
           <div className="buttonRow">
             <button className="primary" type="submit"><Save size={16} /> Save device</button>
             {selectedDevice && <button className="secondary dangerOutline" type="button" onClick={() => onDelete(selectedDevice)}><Trash2 size={16} /> Delete</button>}

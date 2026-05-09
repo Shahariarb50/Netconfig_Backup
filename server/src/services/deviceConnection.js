@@ -84,7 +84,7 @@ function looksLikeConfig(output) {
   return true;
 }
 
-async function runDeviceCommandSequence(device, commands) {
+export async function runDeviceCommandSequence(device, commands) {
   if (device.protocol === 'ssh') return runSshCommandSequence(device, commands);
   if (device.protocol === 'telnet') return runTelnetCommandSequence(device, commands);
   if (device.protocol === 'serial') return runSerialCommandSequence(device, commands);
@@ -105,8 +105,167 @@ function sshConnectionConfig(device) {
     port: device.port || 22,
     username: device.username,
     password: device.password || decryptSecret(device.password_cipher),
-    readyTimeout: defaultTimeout
+    readyTimeout: defaultTimeout,
+    tryKeyboard: true,
+    algorithms: {
+      kex: [
+        'curve25519-sha256',
+        'curve25519-sha256@libssh.org',
+        'ecdh-sha2-nistp256',
+        'ecdh-sha2-nistp384',
+        'ecdh-sha2-nistp521',
+        'diffie-hellman-group-exchange-sha256',
+        'diffie-hellman-group14-sha256',
+        'diffie-hellman-group14-sha1',
+        'diffie-hellman-group-exchange-sha1',
+        'diffie-hellman-group1-sha1'
+      ],
+      serverHostKey: [
+        'rsa-sha2-512',
+        'rsa-sha2-256',
+        'ssh-rsa',
+        'ecdsa-sha2-nistp256',
+        'ecdsa-sha2-nistp384',
+        'ecdsa-sha2-nistp521',
+        'ssh-dss'
+      ],
+      cipher: [
+        'aes128-gcm',
+        'aes256-gcm',
+        'aes128-ctr',
+        'aes192-ctr',
+        'aes256-ctr',
+        'aes128-cbc',
+        '3des-cbc'
+      ],
+      hmac: [
+        'hmac-sha2-256',
+        'hmac-sha2-512',
+        'hmac-sha1'
+      ]
+    }
   };
+}
+
+function sshEnablePassword(device) {
+  return device.enablePassword || decryptSecret(device.enable_password_cipher) || device.password || decryptSecret(device.password_cipher);
+}
+
+function promptState(output) {
+  const lines = String(output || '')
+    .replace(/\u001b\[[0-9;]*[A-Za-z]/g, '')
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .filter(Boolean);
+  const lastLine = lines[lines.length - 1] || '';
+  if (/[>#]\s*$/.test(lastLine)) {
+    return { type: 'prompt', value: lastLine };
+  }
+  if (/password\s*:?\s*$/i.test(lastLine)) {
+    return { type: 'password', value: lastLine };
+  }
+  return { type: 'other', value: lastLine };
+}
+
+async function runSshConversation(device, commands, { autoEnable = true, finalWaitMs = 1500 } = {}) {
+  return new Promise((resolve, reject) => {
+    const conn = new SshClient();
+    let output = '';
+    let stage = autoEnable ? 'await-initial' : 'run-commands';
+    let commandIndex = 0;
+    let settled = false;
+    const enablePassword = sshEnablePassword(device);
+    let idleTimer;
+    let failTimer;
+
+    function finish(error) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(idleTimer);
+      clearTimeout(failTimer);
+      conn.end();
+      if (error) reject(error);
+      else resolve(output.trim());
+    }
+
+    function armIdle(stream, ms = finalWaitMs) {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        stream.end('exit\n');
+        finish();
+      }, ms);
+    }
+
+    function sendNext(stream) {
+      if (commandIndex >= commands.length) {
+        stage = 'await-finish';
+        armIdle(stream);
+        return;
+      }
+      stream.write(`${commands[commandIndex]}\n`);
+      commandIndex += 1;
+      stage = 'await-command';
+    }
+
+    conn
+      .on('ready', () => {
+        conn.shell({ term: 'vt100' }, (err, stream) => {
+          if (err) {
+            finish(err);
+            return;
+          }
+          failTimer = setTimeout(() => finish(new Error('SSH shell timed out')), defaultTimeout + 25000);
+          stream.on('data', (data) => {
+            output += data.toString();
+            const state = promptState(output);
+
+            if (stage === 'await-initial' && state.type === 'password' && enablePassword) {
+              stream.write(`${enablePassword}\n`);
+              stage = 'await-enable';
+              return;
+            }
+
+            if (stage === 'await-initial' && state.type === 'prompt') {
+              if (state.value.endsWith('>') && enablePassword) {
+                stream.write('enable\n');
+                stage = 'await-enable-password';
+                return;
+              }
+              stage = 'run-commands';
+              sendNext(stream);
+              return;
+            }
+
+            if (stage === 'await-enable-password' && state.type === 'password') {
+              stream.write(`${enablePassword}\n`);
+              stage = 'await-enable';
+              return;
+            }
+
+            if (stage === 'await-enable' && state.type === 'prompt') {
+              stage = 'run-commands';
+              sendNext(stream);
+              return;
+            }
+
+            if (stage === 'await-command' && state.type === 'prompt') {
+              stage = 'run-commands';
+              sendNext(stream);
+              return;
+            }
+
+            if (stage === 'await-finish' && state.type === 'prompt') {
+              armIdle(stream, 500);
+            }
+          });
+          stream.stderr?.on('data', (data) => {
+            output += data.toString();
+          });
+        });
+      })
+      .on('error', finish)
+      .connect(sshConnectionConfig(device));
+  });
 }
 
 async function testSshConnection(device) {
@@ -131,123 +290,19 @@ async function testSshConnection(device) {
 }
 
 async function runSshCommand(device, command) {
-  return new Promise((resolve, reject) => {
-    const conn = new SshClient();
-    let output = '';
-    conn
-      .on('ready', () => {
-        conn.exec(command, { pty: true }, (err, stream) => {
-          if (err) {
-            conn.end();
-            reject(err);
-            return;
-          }
-          stream
-            .on('close', () => {
-              conn.end();
-              resolve(output.trim());
-            })
-            .on('data', (data) => {
-              output += data.toString();
-            })
-            .stderr.on('data', (data) => {
-              output += data.toString();
-            });
-        });
-      })
-      .on('error', reject)
-      .connect(sshConnectionConfig(device));
-  });
+  return runSshConversation(device, [command], { autoEnable: true, finalWaitMs: 1200 });
 }
 
 async function runSshCommandSequence(device, commands) {
-  return new Promise((resolve, reject) => {
-    const conn = new SshClient();
-    let output = '';
-    let idleTimer;
-    let failTimer;
-    let sent = 0;
-    let settled = false;
-
-    function finish(error) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(idleTimer);
-      clearTimeout(failTimer);
-      conn.end();
-      if (error) reject(error);
-      else resolve(output.trim());
-    }
-
-    conn
-      .on('ready', () => {
-        conn.shell({ term: 'vt100' }, (err, stream) => {
-          if (err) {
-            finish(err);
-            return;
-          }
-          failTimer = setTimeout(() => finish(new Error('Command sequence timed out')), defaultTimeout + 10000);
-          const armIdle = () => {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => {
-              stream.end('exit\n');
-              finish();
-            }, 1800);
-          };
-          stream.on('data', (data) => {
-            output += data.toString();
-            if (sent >= commands.length) armIdle();
-          });
-          stream.stderr?.on('data', (data) => {
-            output += data.toString();
-          });
-          const sendNext = () => {
-            if (sent >= commands.length) {
-              armIdle();
-              return;
-            }
-            stream.write(`${commands[sent]}\n`);
-            sent += 1;
-            setTimeout(sendNext, 400);
-          };
-          setTimeout(sendNext, 400);
-        });
-      })
-      .on('error', finish)
-      .connect(sshConnectionConfig(device));
-  });
+  return runSshConversation(device, commands, { autoEnable: true, finalWaitMs: 2500 });
 }
 
 async function restoreOverSsh(device, lines) {
-  return new Promise((resolve, reject) => {
-    const conn = new SshClient();
-    let output = '';
-    conn
-      .on('ready', () => {
-        conn.shell({ term: 'vt100' }, async (err, stream) => {
-          if (err) {
-            conn.end();
-            reject(err);
-            return;
-          }
-          stream.on('data', (data) => {
-            output += data.toString();
-          });
-          stream.write(`${device.restore_mode_command || 'configure terminal'}\n`);
-          for (const line of lines) {
-            stream.write(`${line}\n`);
-            await wait(25);
-          }
-          stream.write(`${device.save_command || 'write memory'}\n`);
-          await wait(1000);
-          stream.end('exit\n');
-          conn.end();
-          resolve(output.trim());
-        });
-      })
-      .on('error', reject)
-      .connect(sshConnectionConfig(device));
-  });
+  return runSshConversation(
+    device,
+    [device.restore_mode_command || 'configure terminal', ...lines, device.save_command || 'write memory'],
+    { autoEnable: true, finalWaitMs: 2500 }
+  );
 }
 
 async function testTelnetConnection(device) {

@@ -4,7 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { backupDeviceConfig, restoreDeviceConfig } from '../services/deviceConnection.js';
 import { sha256 } from '../services/crypto.js';
 import { audit } from '../services/audit.js';
-import { configFilePath, pushBackupToGit, readBackupFile, saveBackupFile } from '../services/gitSync.js';
+import { configFilePath, ensureBackupRepo, pushBackupToGit, readBackupFile, saveBackupFile } from '../services/gitSync.js';
 import { enqueueAgentJob } from '../services/agentJobs.js';
 import { attachTemplateToDevice } from '../services/vendorTemplates.js';
 
@@ -75,24 +75,31 @@ router.post('/device/:deviceId/pull', async (req, res) => {
     await audit({ deviceId: device.id, userId: req.user.id, action: 'backup.pull', status: 'success', message: device.backupProfile ? `Template: ${device.backupProfile.name}` : null });
     res.status(201).json(backup);
   } catch (error) {
-    await audit({ deviceId: device.id, userId: req.user.id, action: 'backup.pull', status: 'failed', message: error.message });
-    res.status(500).json({ message: error.message });
+    const message = normalizeBackupError(error);
+    await audit({ deviceId: device.id, userId: req.user.id, action: 'backup.pull', status: 'failed', message });
+    res.status(500).json({ message });
   }
 });
 
 router.post('/device/:deviceId/manual', async (req, res) => {
   const devices = await query('SELECT * FROM devices WHERE id = :id', { id: req.params.deviceId });
   if (!devices.length) return res.status(404).json({ message: 'Device not found' });
-  const backup = await createBackup({
-    device: devices[0],
-    content: req.body.content || '',
-    source: 'manual',
-    notes: req.body.notes,
-    userId: req.user.id,
-    pushGit: Boolean(req.body.pushGit)
-  });
-  await audit({ deviceId: devices[0].id, userId: req.user.id, action: 'backup.manual', status: 'success' });
-  res.status(201).json(backup);
+  try {
+    const backup = await createBackup({
+      device: devices[0],
+      content: req.body.content || '',
+      source: 'manual',
+      notes: req.body.notes,
+      userId: req.user.id,
+      pushGit: Boolean(req.body.pushGit)
+    });
+    await audit({ deviceId: devices[0].id, userId: req.user.id, action: 'backup.manual', status: 'success' });
+    res.status(201).json(backup);
+  } catch (error) {
+    const message = normalizeBackupError(error);
+    await audit({ deviceId: devices[0].id, userId: req.user.id, action: 'backup.manual', status: 'failed', message });
+    res.status(500).json({ message });
+  }
 });
 
 router.post('/:id/push-github', async (req, res) => {
@@ -102,16 +109,23 @@ router.post('/:id/push-github', async (req, res) => {
   );
   if (!rows.length) return res.status(404).json({ message: 'Backup not found' });
   const backup = rows[0];
-  const relativePath = backup.github_path || configFilePath(backup, backup.id);
-  await saveBackupFile(relativePath, backup.content);
-  const commit = await pushBackupToGit(relativePath, `Backup ${backup.name} #${backup.id}`);
-  await query('UPDATE config_backups SET github_path = :path, github_commit = :commit WHERE id = :id', {
-    id: backup.id,
-    path: relativePath,
-    commit
-  });
-  await audit({ deviceId: backup.device_id, userId: req.user.id, action: 'backup.github', status: 'success', message: commit });
-  res.json({ githubPath: relativePath, commit });
+  try {
+    const relativePath = backup.github_path || configFilePath(backup, backup.id);
+    await ensureBackupRepo();
+    await saveBackupFile(relativePath, backup.content);
+    const commit = await pushBackupToGit(relativePath, `Backup ${backup.name} #${backup.id}`);
+    await query('UPDATE config_backups SET github_path = :path, github_commit = :commit WHERE id = :id', {
+      id: backup.id,
+      path: relativePath,
+      commit
+    });
+    await audit({ deviceId: backup.device_id, userId: req.user.id, action: 'backup.github', status: 'success', message: commit });
+    res.json({ githubPath: relativePath, commit });
+  } catch (error) {
+    const message = normalizeBackupError(error);
+    await audit({ deviceId: backup.device_id, userId: req.user.id, action: 'backup.github', status: 'failed', message });
+    res.status(500).json({ message });
+  }
 });
 
 router.post('/:id/restore/:deviceId', async (req, res) => {
@@ -145,6 +159,7 @@ async function createBackup({ device, content, source, notes, userId, pushGit })
   let githubPath = null;
   let githubCommit = null;
   if (pushGit) {
+    await ensureBackupRepo();
     githubPath = configFilePath(device, result.insertId);
     await saveBackupFile(githubPath, content);
     githubCommit = await pushBackupToGit(githubPath, `Backup ${device.name} #${result.insertId}`);
@@ -165,3 +180,17 @@ async function createBackup({ device, content, source, notes, userId, pushGit })
 }
 
 export default router;
+
+function normalizeBackupError(error) {
+  const raw = String(error?.message || error || '').trim();
+  if (/repository .* not found/i.test(raw) || /remote: repository not found/i.test(raw)) {
+    return 'GitHub repository not found or private access is missing. Verify GIT_REMOTE_URL and GitHub credentials.';
+  }
+  if (/authentication failed/i.test(raw) || /could not read username/i.test(raw) || /fatal: could not read/i.test(raw)) {
+    return 'GitHub authentication failed. Sign in to Git for Windows or use a token-enabled remote URL.';
+  }
+  if (/spawn git enoent/i.test(raw)) {
+    return 'Git is not available to the server process. Install Git for Windows or configure the git binary path.';
+  }
+  return raw;
+}
