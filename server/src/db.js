@@ -1,78 +1,65 @@
-﻿import fs from 'fs/promises';
+import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
-
-dotenv.config();
+import { getInstanceKey } from './services/instance.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const dataDir = path.resolve(__dirname, '../data');
 const dataFile = path.join(dataDir, 'app-data.json');
+const currentInstanceKey = getInstanceKey();
 
 const seedTemplates = [
-  {
-    name: 'BDCOM Switch',
-    vendor: 'BDCOM',
-    device_type: 'switch',
-    paging_commands: 'terminal length 0',
-    backup_commands: 'show running-config\nshow startup-config\nshow configuration',
-    restore_mode_command: 'configure terminal',
-    save_command: 'write memory',
-    notes: 'BDCOM devices usually use Cisco-like CLI. Add model-specific commands here if needed.'
-  },
-  {
-    name: 'Cisco IOS',
-    vendor: 'Cisco',
-    device_type: 'any',
-    paging_commands: 'terminal length 0',
-    backup_commands: 'show running-config\nshow startup-config',
-    restore_mode_command: 'configure terminal',
-    save_command: 'write memory',
-    notes: 'Cisco IOS style backup profile.'
-  },
-  {
-    name: 'Huawei VRP',
-    vendor: 'Huawei',
-    device_type: 'any',
-    paging_commands: 'screen-length 0 temporary',
-    backup_commands: 'display current-configuration',
-    restore_mode_command: 'system-view',
-    save_command: 'save',
-    notes: 'Huawei VRP style backup profile.'
-  },
-  {
-    name: 'Juniper Junos',
-    vendor: 'Juniper',
-    device_type: 'any',
-    paging_commands: 'set cli screen-length 0',
-    backup_commands: 'show configuration',
-    restore_mode_command: 'configure',
-    save_command: 'commit',
-    notes: 'Juniper Junos style backup profile.'
-  },
-  {
-    name: 'MikroTik RouterOS',
-    vendor: 'MikroTik',
-    device_type: 'any',
-    paging_commands: '/terminal pager disabled',
-    backup_commands: '/export',
-    restore_mode_command: '',
-    save_command: '',
-    notes: 'MikroTik RouterOS export profile.'
-  },
-  {
-    name: 'H3C Comware',
-    vendor: 'H3C',
-    device_type: 'any',
-    paging_commands: 'screen-length disable',
-    backup_commands: 'display current-configuration',
-    restore_mode_command: 'system-view',
-    save_command: 'save force',
-    notes: 'H3C/Comware style backup profile.'
-  }
+  { name: 'BDCOM Switch', vendor: 'BDCOM', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-config\nshow startup-config\nshow configuration', restore_mode_command: 'configure terminal', save_command: 'write memory', notes: 'BDCOM devices usually use Cisco-like CLI. Add model-specific commands here if needed.' },
+  { name: 'Cisco IOS', vendor: 'Cisco', device_type: 'any', paging_commands: 'terminal length 0', backup_commands: 'show running-config\nshow startup-config', restore_mode_command: 'configure terminal', save_command: 'write memory', notes: 'Cisco IOS style backup profile.' },
+  { name: 'Cisco NX-OS', vendor: 'Cisco NX-OS', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-config\nshow startup-config', restore_mode_command: 'configure terminal', save_command: 'copy running-config startup-config', notes: 'Cisco Nexus / NX-OS backup profile.' },
+  { name: 'Arista EOS', vendor: 'Arista', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-config\nshow startup-config', restore_mode_command: 'configure terminal', save_command: 'copy running-config startup-config', notes: 'Arista EOS profile.' },
+  { name: 'Huawei VRP', vendor: 'Huawei', device_type: 'any', paging_commands: 'screen-length 0 temporary', backup_commands: 'display current-configuration', restore_mode_command: 'system-view', save_command: 'save', notes: 'Huawei VRP style backup profile.' },
+  { name: 'HP Aruba AOS-Switch', vendor: 'Aruba', device_type: 'switch', paging_commands: 'no page', backup_commands: 'show running-config', restore_mode_command: 'configure terminal', save_command: 'write memory', notes: 'ArubaOS-Switch / HP ProCurve style profile.' },
+  { name: 'HPE Comware', vendor: 'HPE Comware', device_type: 'switch', paging_commands: 'screen-length disable', backup_commands: 'display current-configuration', restore_mode_command: 'system-view', save_command: 'save force', notes: 'HPE Comware profile.' },
+  { name: 'Juniper Junos', vendor: 'Juniper', device_type: 'any', paging_commands: 'set cli screen-length 0', backup_commands: 'show configuration', restore_mode_command: 'configure', save_command: 'commit', notes: 'Juniper Junos style backup profile.' },
+  { name: 'MikroTik RouterOS', vendor: 'MikroTik', device_type: 'any', paging_commands: '/terminal pager disabled', backup_commands: '/export', restore_mode_command: '', save_command: '', notes: 'MikroTik RouterOS export profile.' },
+  { name: 'H3C Comware', vendor: 'H3C', device_type: 'any', paging_commands: 'screen-length disable', backup_commands: 'display current-configuration', restore_mode_command: 'system-view', save_command: 'save force', notes: 'H3C/Comware style backup profile.' },
+  { name: 'Ruijie RGOS', vendor: 'Ruijie', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-config', restore_mode_command: 'configure terminal', save_command: 'write memory', notes: 'Ruijie RGOS profile.' },
+  { name: 'ZTE Switch', vendor: 'ZTE', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-config', restore_mode_command: 'configure terminal', save_command: 'write', notes: 'ZTE switch profile.' },
+  { name: 'Fortinet FortiGate', vendor: 'Fortinet', device_type: 'firewall', paging_commands: 'config system console\nset output standard\nend', backup_commands: 'show full-configuration', restore_mode_command: 'config global', save_command: 'execute config-save', notes: 'FortiGate full-configuration backup profile.' },
+  { name: 'Palo Alto PAN-OS', vendor: 'Palo Alto', device_type: 'firewall', paging_commands: 'set cli pager off', backup_commands: 'set cli config-output-format set\nshow config running', restore_mode_command: 'configure', save_command: 'commit', notes: 'Palo Alto PAN-OS backup profile.' },
+  { name: 'Dell OS10', vendor: 'Dell', device_type: 'switch', paging_commands: 'terminal length 0', backup_commands: 'show running-configuration', restore_mode_command: 'configure terminal', save_command: 'write memory', notes: 'Dell EMC OS10 switch profile.' }
 ];
+
+function seedTemplateKey(template) {
+  return `${String(template.vendor || '').trim().toLowerCase()}::${String(template.device_type || 'any').trim().toLowerCase()}`;
+}
+
+function mergeSeedTemplatesIntoState(state) {
+  const templates = Array.isArray(state.vendor_templates) ? state.vendor_templates : [];
+  const existingKeys = new Set(templates.map(seedTemplateKey));
+  let changed = false;
+
+  for (const template of seedTemplates) {
+    const key = seedTemplateKey(template);
+    if (existingKeys.has(key)) continue;
+    const createdAt = nowStamp();
+    templates.push({
+      id: nextId(state, 'vendor_templates'),
+      ...template,
+      created_by: null,
+      created_at: createdAt,
+      updated_at: createdAt
+    });
+    existingKeys.add(key);
+    changed = true;
+  }
+
+  if (changed) {
+    state.vendor_templates = templates;
+  }
+
+  return changed;
+}
 
 function nowStamp() {
   return new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -84,6 +71,32 @@ function clone(value) {
 
 function sortByCreatedDesc(items) {
   return [...items].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id);
+}
+
+function instanceKeyFor(params = {}) {
+  return String(params.instanceKey || currentInstanceKey);
+}
+
+function isSameInstance(record, params = {}) {
+  return String(record?.instance_key || '') === instanceKeyFor(params);
+}
+
+function mapUserPublic(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    phone: user.phone,
+    notes: user.notes,
+    created_at: user.created_at
+  };
+}
+
+function nextId(state, key) {
+  const current = Number(state.meta?.nextIds?.[key] || 1);
+  state.meta.nextIds[key] = current + 1;
+  return current;
 }
 
 async function ensureState() {
@@ -118,35 +131,59 @@ async function ensureState() {
   }
 }
 
+function normalizeStateForInstance(state) {
+  let changed = false;
+  if (mergeSeedTemplatesIntoState(state)) {
+    changed = true;
+  }
+  for (const device of state.devices || []) {
+    if (!device.instance_key) {
+      device.instance_key = currentInstanceKey;
+      changed = true;
+    }
+  }
+  for (const backup of state.config_backups || []) {
+    if (!backup.instance_key) {
+      backup.instance_key = currentInstanceKey;
+      changed = true;
+    }
+  }
+  for (const action of state.device_actions || []) {
+    if (!action.instance_key) {
+      action.instance_key = currentInstanceKey;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 async function loadState() {
   await ensureState();
-  return JSON.parse(await fs.readFile(dataFile, 'utf8'));
+  const state = JSON.parse(await fs.readFile(dataFile, 'utf8'));
+  if (normalizeStateForInstance(state)) {
+    await fs.writeFile(dataFile, JSON.stringify(state, null, 2), 'utf8');
+  }
+  return state;
 }
 
 async function saveState(state) {
   await fs.writeFile(dataFile, JSON.stringify(state, null, 2), 'utf8');
 }
 
-function nextId(state, key) {
-  const current = Number(state.meta?.nextIds?.[key] || 1);
-  state.meta.nextIds[key] = current + 1;
-  return current;
+function scopedDevices(state, params = {}) {
+  return (state.devices || []).filter((device) => isSameInstance(device, params));
 }
 
-function mapUserPublic(user) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    phone: user.phone,
-    notes: user.notes,
-    created_at: user.created_at
-  };
+function scopedBackups(state, params = {}) {
+  return (state.config_backups || []).filter((backup) => isSameInstance(backup, params));
 }
 
-function getLatestBackupForDevice(state, deviceId) {
-  return sortByCreatedDesc(state.config_backups.filter((backup) => backup.device_id === deviceId))[0] || null;
+function scopedActions(state, params = {}) {
+  return (state.device_actions || []).filter((action) => isSameInstance(action, params));
+}
+
+function getLatestBackupForDevice(state, deviceId, params = {}) {
+  return sortByCreatedDesc(scopedBackups(state, params).filter((backup) => backup.device_id === deviceId))[0] || null;
 }
 
 async function fallbackQuery(sql, params = {}) {
@@ -197,10 +234,11 @@ async function fallbackQuery(sql, params = {}) {
     return sortByCreatedDesc(state.users).map((user) => mapUserPublic(clone(user)));
   }
 
-  if (lower.startsWith('update users set name = :name, phone = :phone, notes = :notes where id = :id')) {
+  if (lower.startsWith('update users set name = :name, email = :email, phone = :phone, notes = :notes where id = :id')) {
     const user = state.users.find((item) => item.id === Number(params.id));
     if (user) {
       user.name = params.name;
+      user.email = params.email;
       user.phone = params.phone ?? null;
       user.notes = params.notes ?? null;
       user.updated_at = nowStamp();
@@ -219,11 +257,23 @@ async function fallbackQuery(sql, params = {}) {
     return { affectedRows: user ? 1 : 0 };
   }
 
+  if (lower === 'delete from users where id = :id') {
+    const userId = Number(params.id);
+    const before = state.users.length;
+    state.users = state.users.filter((user) => user.id !== userId);
+    state.devices = state.devices.map((device) => device.created_by === userId ? { ...device, created_by: null } : device);
+    state.vendor_templates = state.vendor_templates.map((template) => template.created_by === userId ? { ...template, created_by: null } : template);
+    state.config_backups = state.config_backups.map((backup) => backup.created_by === userId ? { ...backup, created_by: null } : backup);
+    state.device_actions = state.device_actions.map((action) => action.user_id === userId ? { ...action, user_id: null } : action);
+    await saveState(state);
+    return { affectedRows: before !== state.users.length ? 1 : 0 };
+  }
+
   if (lower.includes('from devices d left join (')) {
-    return [...state.devices]
+    return scopedDevices(state, params)
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
       .map((device) => {
-        const latest = getLatestBackupForDevice(state, device.id);
+        const latest = getLatestBackupForDevice(state, device.id, params);
         return {
           ...clone(device),
           last_backup_at: latest?.created_at || null,
@@ -232,18 +282,23 @@ async function fallbackQuery(sql, params = {}) {
       });
   }
 
-  if (lower === 'select * from devices order by name asc') {
-    return [...state.devices].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(clone);
+  if (lower.includes('select * from devices where instance_key = :instancekey order by name asc')) {
+    return scopedDevices(state, params).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(clone);
   }
 
-  if (lower.includes('from devices where id = :id')) {
-    return state.devices.filter((device) => device.id === Number(params.id)).map(clone);
+  if (lower === 'select * from devices order by name asc') {
+    return scopedDevices(state, params).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(clone);
+  }
+
+  if (lower.startsWith('select') && lower.includes('from devices where id = :id')) {
+    return scopedDevices(state, params).filter((device) => device.id === Number(params.id)).map(clone);
   }
 
   if (lower.startsWith('insert into devices ')) {
     const createdAt = nowStamp();
     const device = {
       id: nextId(state, 'devices'),
+      instance_key: instanceKeyFor(params),
       name: params.name,
       hostname: params.hostname ?? null,
       ip_address: params.ipAddress ?? null,
@@ -256,6 +311,10 @@ async function fallbackQuery(sql, params = {}) {
       connection_source: params.connectionSource ?? 'server',
       serial_path: params.serialPath ?? null,
       baud_rate: params.baudRate ?? 9600,
+      snmp_enabled: params.snmpEnabled ? 1 : 0,
+      snmp_community: params.snmpCommunity ?? null,
+      snmp_port: params.snmpPort ?? 161,
+      snmp_version: params.snmpVersion ?? '2c',
       username: params.username ?? null,
       password_cipher: params.passwordCipher ?? null,
       enable_password_cipher: params.enablePasswordCipher ?? null,
@@ -273,7 +332,7 @@ async function fallbackQuery(sql, params = {}) {
   }
 
   if (lower.startsWith('update devices set ')) {
-    const device = state.devices.find((item) => item.id === Number(params.id));
+    const device = scopedDevices(state, params).find((item) => item.id === Number(params.id));
     if (device) {
       Object.assign(device, {
         name: params.name,
@@ -288,6 +347,10 @@ async function fallbackQuery(sql, params = {}) {
         connection_source: params.connectionSource ?? 'server',
         serial_path: params.serialPath ?? null,
         baud_rate: params.baudRate ?? 9600,
+        snmp_enabled: params.snmpEnabled ? 1 : 0,
+        snmp_community: params.snmpCommunity ?? null,
+        snmp_port: params.snmpPort ?? 161,
+        snmp_version: params.snmpVersion ?? '2c',
         username: params.username ?? null,
         password_cipher: params.passwordCipher ?? null,
         enable_password_cipher: params.enablePasswordCipher ?? null,
@@ -302,12 +365,17 @@ async function fallbackQuery(sql, params = {}) {
     return { affectedRows: device ? 1 : 0 };
   }
 
-  if (lower === 'delete from devices where id = :id') {
+  if (lower.startsWith('delete from devices where id = :id')) {
     const deviceId = Number(params.id);
     const before = state.devices.length;
-    state.devices = state.devices.filter((device) => device.id !== deviceId);
-    state.config_backups = state.config_backups.filter((backup) => backup.device_id !== deviceId);
-    state.device_actions = state.device_actions.map((action) => action.device_id === deviceId ? { ...action, device_id: null } : action);
+    state.devices = state.devices.filter((device) => !(device.id === deviceId && isSameInstance(device, params)));
+    state.config_backups = state.config_backups.map((backup) => {
+      if (backup.device_id === deviceId && isSameInstance(backup, params)) {
+        return { ...backup, device_id: null };
+      }
+      return backup;
+    });
+    state.device_actions = state.device_actions.map((action) => action.device_id === deviceId && isSameInstance(action, params) ? { ...action, device_id: null } : action);
     await saveState(state);
     return { affectedRows: before !== state.devices.length ? 1 : 0 };
   }
@@ -400,7 +468,12 @@ async function fallbackQuery(sql, params = {}) {
     const createdAt = nowStamp();
     const backup = {
       id: nextId(state, 'config_backups'),
-      device_id: Number(params.deviceId),
+      instance_key: instanceKeyFor(params),
+      device_id: params.deviceId == null ? null : Number(params.deviceId),
+      snapshot_device_name: params.snapshotDeviceName ?? null,
+      snapshot_ip_address: params.snapshotIpAddress ?? null,
+      snapshot_vendor: params.snapshotVendor ?? null,
+      snapshot_protocol: params.snapshotProtocol ?? null,
       content: params.content || '',
       content_hash: params.contentHash,
       source: params.source || 'device',
@@ -415,25 +488,25 @@ async function fallbackQuery(sql, params = {}) {
     return { insertId: backup.id };
   }
 
-  if (lower === 'select * from config_backups where id = :id') {
-    return state.config_backups.filter((backup) => backup.id === Number(params.id)).map(clone);
+  if (lower.includes('select * from config_backups where id = :id')) {
+    return scopedBackups(state, params).filter((backup) => backup.id === Number(params.id)).map(clone);
   }
 
   if (lower.startsWith('select b.*, (select count(*) from config_backups bx')) {
-    const backup = state.config_backups.find((item) => item.id === Number(params.id));
+    const backup = scopedBackups(state, params).find((item) => item.id === Number(params.id));
     if (!backup) return [];
-    const backupNo = state.config_backups.filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length;
+    const backupNo = scopedBackups(state, params).filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length;
     return [{ ...clone(backup), backup_no: backupNo }];
   }
 
   if (lower.startsWith('select id, device_id, row_number() over (partition by device_id order by id asc) as backup_no')) {
-    return [...state.config_backups]
+    return scopedBackups(state, params)
       .filter((backup) => backup.device_id === Number(params.deviceId))
       .sort((a, b) => b.id - a.id)
       .map((backup) => ({
         id: backup.id,
         device_id: backup.device_id,
-        backup_no: state.config_backups.filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length,
+        backup_no: scopedBackups(state, params).filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length,
         content_hash: backup.content_hash,
         source: backup.source,
         github_path: backup.github_path,
@@ -444,17 +517,19 @@ async function fallbackQuery(sql, params = {}) {
   }
 
   if (lower.startsWith('select b.id, b.device_id, row_number() over (partition by b.device_id order by b.id asc) as backup_no')) {
-    return sortByCreatedDesc(state.config_backups)
+    return sortByCreatedDesc(scopedBackups(state, params))
       .slice(0, 200)
       .map((backup) => {
-        const device = state.devices.find((item) => item.id === backup.device_id) || {};
+        const device = scopedDevices(state, params).find((item) => item.id === backup.device_id) || {};
         const user = state.users.find((item) => item.id === backup.created_by) || {};
         return {
           id: backup.id,
           device_id: backup.device_id,
-          backup_no: state.config_backups.filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length,
-          device_name: device.name || null,
-          ip_address: device.ip_address || null,
+          backup_no: scopedBackups(state, params).filter((item) => item.device_id === backup.device_id && item.id <= backup.id).length,
+          device_name: device.name || backup.snapshot_device_name || 'Deleted device',
+          ip_address: device.ip_address || backup.snapshot_ip_address || null,
+          vendor: device.vendor || backup.snapshot_vendor || null,
+          protocol: device.protocol || backup.snapshot_protocol || null,
           content_hash: backup.content_hash,
           source: backup.source,
           github_path: backup.github_path,
@@ -466,15 +541,20 @@ async function fallbackQuery(sql, params = {}) {
       });
   }
 
-  if (lower.startsWith('select b.*, d.name, d.ip_address, d.hostname from config_backups b join devices d')) {
-    const backup = state.config_backups.find((item) => item.id === Number(params.id));
+  if (lower.startsWith('select b.*, d.name, d.ip_address, d.hostname from config_backups b left join devices d')) {
+    const backup = scopedBackups(state, params).find((item) => item.id === Number(params.id));
     if (!backup) return [];
-    const device = state.devices.find((item) => item.id === backup.device_id) || {};
-    return [{ ...clone(backup), name: device.name || null, ip_address: device.ip_address || null, hostname: device.hostname || null }];
+    const device = scopedDevices(state, params).find((item) => item.id === backup.device_id) || {};
+    return [{
+      ...clone(backup),
+      name: device.name || backup.snapshot_device_name || null,
+      ip_address: device.ip_address || backup.snapshot_ip_address || null,
+      hostname: device.hostname || null
+    }];
   }
 
   if (lower.startsWith('update config_backups set github_path = :path, github_commit = :commit where id = :id')) {
-    const backup = state.config_backups.find((item) => item.id === Number(params.id));
+    const backup = scopedBackups(state, params).find((item) => item.id === Number(params.id));
     if (backup) {
       backup.github_path = params.path ?? null;
       backup.github_commit = params.commit ?? null;
@@ -483,9 +563,9 @@ async function fallbackQuery(sql, params = {}) {
     return { affectedRows: backup ? 1 : 0 };
   }
 
-  if (lower === 'delete from config_backups where id = :id') {
+  if (lower.startsWith('delete from config_backups where id = :id')) {
     const before = state.config_backups.length;
-    state.config_backups = state.config_backups.filter((backup) => backup.id !== Number(params.id));
+    state.config_backups = state.config_backups.filter((backup) => !(backup.id === Number(params.id) && isSameInstance(backup, params)));
     await saveState(state);
     return { affectedRows: before !== state.config_backups.length ? 1 : 0 };
   }
@@ -493,6 +573,7 @@ async function fallbackQuery(sql, params = {}) {
   if (lower.startsWith('insert into device_actions ')) {
     const action = {
       id: nextId(state, 'device_actions'),
+      instance_key: instanceKeyFor(params),
       device_id: params.deviceId == null ? null : Number(params.deviceId),
       user_id: params.userId == null ? null : Number(params.userId),
       action: params.action,
@@ -506,10 +587,10 @@ async function fallbackQuery(sql, params = {}) {
   }
 
   if (lower.startsWith('select a.id, a.device_id, d.name as device_name')) {
-    return sortByCreatedDesc(state.device_actions)
+    return sortByCreatedDesc(scopedActions(state, params))
       .slice(0, 200)
       .map((action) => {
-        const device = state.devices.find((item) => item.id === action.device_id) || {};
+        const device = scopedDevices(state, params).find((item) => item.id === action.device_id) || {};
         const user = state.users.find((item) => item.id === action.user_id) || {};
         return {
           ...clone(action),
@@ -538,6 +619,105 @@ let mysqlPool = mysql.createPool({
 });
 
 let usingFallback = false;
+let setupPromise = null;
+
+async function ensureMysqlSetup() {
+  if (setupPromise) return setupPromise;
+  setupPromise = (async () => {
+    const connection = await mysqlPool.getConnection();
+    try {
+      const statements = [
+        'ALTER TABLE devices ADD COLUMN instance_key VARCHAR(120) NULL',
+        'ALTER TABLE config_backups ADD COLUMN instance_key VARCHAR(120) NULL',
+        'ALTER TABLE device_actions ADD COLUMN instance_key VARCHAR(120) NULL',
+        'ALTER TABLE devices ADD COLUMN snmp_enabled TINYINT(1) NOT NULL DEFAULT 0',
+        'ALTER TABLE devices ADD COLUMN snmp_community VARCHAR(255) NULL',
+        'ALTER TABLE devices ADD COLUMN snmp_port INT NOT NULL DEFAULT 161',
+        'ALTER TABLE devices ADD COLUMN snmp_version VARCHAR(16) NOT NULL DEFAULT "2c"',
+        'ALTER TABLE config_backups ADD COLUMN snapshot_device_name VARCHAR(140) NULL',
+        'ALTER TABLE config_backups ADD COLUMN snapshot_ip_address VARCHAR(64) NULL',
+        'ALTER TABLE config_backups ADD COLUMN snapshot_vendor VARCHAR(80) NULL',
+        'ALTER TABLE config_backups ADD COLUMN snapshot_protocol VARCHAR(32) NULL',
+        'CREATE INDEX idx_devices_instance_key ON devices (instance_key)',
+        'CREATE INDEX idx_backups_instance_key ON config_backups (instance_key)',
+        'CREATE INDEX idx_actions_instance_key ON device_actions (instance_key)'
+      ];
+
+      for (const statement of statements) {
+        try {
+          await connection.query(statement);
+        } catch (error) {
+          if (!['ER_DUP_FIELDNAME', 'ER_DUP_KEYNAME'].includes(error.code)) throw error;
+        }
+      }
+
+      await connection.query('UPDATE devices SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+      await connection.query('UPDATE config_backups SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+      await connection.query('UPDATE device_actions SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+      await connection.query(`
+        UPDATE config_backups b
+        LEFT JOIN devices d ON d.id = b.device_id
+        SET
+          b.snapshot_device_name = COALESCE(b.snapshot_device_name, d.name),
+          b.snapshot_ip_address = COALESCE(b.snapshot_ip_address, d.ip_address),
+          b.snapshot_vendor = COALESCE(b.snapshot_vendor, d.vendor),
+          b.snapshot_protocol = COALESCE(b.snapshot_protocol, d.protocol)
+      `);
+      await connection.query('ALTER TABLE devices MODIFY instance_key VARCHAR(120) NOT NULL');
+      await connection.query('ALTER TABLE config_backups MODIFY instance_key VARCHAR(120) NOT NULL');
+      await connection.query('ALTER TABLE device_actions MODIFY instance_key VARCHAR(120) NOT NULL');
+      await connection.query('ALTER TABLE config_backups MODIFY device_id INT NULL');
+
+      const [foreignKeys] = await connection.query(`
+        SELECT CONSTRAINT_NAME
+        FROM information_schema.KEY_COLUMN_USAGE
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'config_backups'
+          AND COLUMN_NAME = 'device_id'
+          AND REFERENCED_TABLE_NAME = 'devices'
+      `);
+
+      for (const row of foreignKeys) {
+        await connection.query(`ALTER TABLE config_backups DROP FOREIGN KEY \`${row.CONSTRAINT_NAME}\``);
+      }
+
+      try {
+        await connection.query('ALTER TABLE config_backups ADD CONSTRAINT fk_config_backups_device FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE SET NULL');
+      } catch (error) {
+        if (error.code !== 'ER_DUP_KEYNAME') throw error;
+      }
+
+      const templateSql = `
+        INSERT INTO vendor_templates
+          (name, vendor, device_type, paging_commands, backup_commands, restore_mode_command, save_command, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          name = VALUES(name),
+          paging_commands = VALUES(paging_commands),
+          backup_commands = VALUES(backup_commands),
+          restore_mode_command = VALUES(restore_mode_command),
+          save_command = VALUES(save_command),
+          notes = VALUES(notes)
+      `;
+
+      for (const template of seedTemplates) {
+        await connection.query(templateSql, [
+          template.name,
+          template.vendor,
+          template.device_type,
+          template.paging_commands,
+          template.backup_commands,
+          template.restore_mode_command,
+          template.save_command,
+          template.notes
+        ]);
+      }
+    } finally {
+      connection.release();
+    }
+  })();
+  return setupPromise;
+}
 
 export const pool = {
   async query(sql, params = {}) {
@@ -549,6 +729,7 @@ export const pool = {
 export async function query(sql, params = {}) {
   if (!usingFallback && mysqlPool) {
     try {
+      await ensureMysqlSetup();
       const [rows] = await mysqlPool.execute(sql, params);
       return rows;
     } catch (error) {
@@ -564,4 +745,3 @@ export async function query(sql, params = {}) {
 export function isUsingFallback() {
   return usingFallback;
 }
-

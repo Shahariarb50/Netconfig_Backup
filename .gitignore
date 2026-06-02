@@ -3,3 +3,8 @@ dist
 .env
 backups
 *.log
+server/.env
+server/data/*.json
+server/backups/**
+!server/backups/.gitkeep
+!server/data/.gitkeep

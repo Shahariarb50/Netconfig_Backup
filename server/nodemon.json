@@ -1,0 +1,18 @@
+{
+  "watch": [
+    "src",
+    "scripts"
+  ],
+  "ext": "js,mjs,cjs,json",
+  "ignore": [
+    "data/**",
+    "*.log",
+    "../client/**",
+    "../dist/**",
+    "../node_modules/**",
+    "../*.log",
+    "**/app-data.json"
+  ],
+  "exec": "node scripts/dev-runner.js",
+  "delay": "300"
+}

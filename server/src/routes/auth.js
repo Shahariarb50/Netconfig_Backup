@@ -69,11 +69,34 @@ router.get('/users', requireAuth, requireAdmin, async (req, res) => {
   res.json(users);
 });
 
+router.delete('/users/:id', requireAuth, requireAdmin, async (req, res) => {
+  const targetId = Number(req.params.id);
+  if (targetId === req.user.id) {
+    return res.status(400).json({ message: 'You cannot delete your own account' });
+  }
+  const users = await query('SELECT * FROM users WHERE id = :id', { id: targetId });
+  if (!users.length) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+  await query('DELETE FROM users WHERE id = :id', { id: targetId });
+  res.json({ message: 'User deleted' });
+});
+
 router.put('/me', requireAuth, async (req, res) => {
-  const { name, phone, notes } = req.body;
-  await query('UPDATE users SET name = :name, phone = :phone, notes = :notes WHERE id = :id', {
+  const { name, email, phone, notes } = req.body;
+  const normalizedEmail = String(email || req.user.email || '').trim().toLowerCase();
+  if (!normalizedEmail) {
+    return res.status(400).json({ message: 'Email is required' });
+  }
+  const existing = await query('SELECT * FROM users WHERE email = :email', { email: normalizedEmail });
+  const duplicate = existing.find((user) => user.id !== req.user.id);
+  if (duplicate) {
+    return res.status(409).json({ message: 'Email is already in use' });
+  }
+  await query('UPDATE users SET name = :name, email = :email, phone = :phone, notes = :notes WHERE id = :id', {
     id: req.user.id,
     name: name || req.user.name,
+    email: normalizedEmail,
     phone: phone || null,
     notes: notes || null
   });

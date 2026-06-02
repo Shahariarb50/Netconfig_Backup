@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/index.js",
-    "start": "node src/index.js",
-    "agent": "node src/agent.js"
+    "dev": "node scripts/dev-runner.js",
+    "dev:watch": "nodemon",
+    "start": "node src/index.js"
   },
   "dependencies": {
+    "@serialport/parser-readline": "^13.0.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -16,12 +17,10 @@
     "express-rate-limit": "^7.5.0",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.12.0",
-    "@serialport/parser-readline": "^13.0.0",
+    "net-snmp": "^3.26.3",
     "serialport": "^13.0.0",
-    "simple-git": "^3.27.0",
     "ssh2": "^1.16.0",
-    "telnet-client": "^2.2.5",
-    "uuid": "^11.0.5"
+    "telnet-client": "^2.2.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

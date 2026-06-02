@@ -1,6 +1,6 @@
 # Network Configuration Backup
 
-React + Express + MySQL application for keeping switch/router configuration backups, pushing backup files to GitHub, and restoring configurations to replacement devices through SSH, Telnet, or serial console.
+React + Express + MySQL application for keeping switch/router configuration backups and restoring configurations to replacement devices through SSH, Telnet, or serial console.
 
 ## Features
 
@@ -12,8 +12,7 @@ React + Express + MySQL application for keeping switch/router configuration back
 - Serial port auto-detection endpoint
 - Pull running configuration from devices and save versioned backups
 - Compare/latest-change status through content hashes
-- Push backup files to a GitHub repository
-- Restore a saved local or GitHub-backed configuration to a replacement device
+- Restore a saved configuration to a replacement device
 - Command terminal endpoint for controlled configuration commands
 
 ## Setup
@@ -36,7 +35,8 @@ mysql -u root -p netconfig_backup < server/database/schema.sql
 copy server\.env.example server\.env
 ```
 
-4. Edit `server/.env` with MySQL, JWT, and optional GitHub settings.
+4. Edit `server/.env` with MySQL and JWT settings.
+   If you deploy the app on multiple machines and want each host to keep its own device/audit data, set a unique `INSTANCE_KEY` per host. If blank, the server uses the machine hostname automatically.
 
 5. Install dependencies and run:
 

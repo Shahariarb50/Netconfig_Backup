@@ -25,7 +25,7 @@
       "site": null,
       "protocol": "ssh",
       "port": 22,
-      "connection_source": "",
+      "connection_source": "server",
       "serial_path": "",
       "baud_rate": 9600,
       "username": "admin",
@@ -37,7 +37,8 @@
       "notes": "",
       "created_by": 1,
       "created_at": "2026-05-08 21:02:41",
-      "updated_at": "2026-05-08 21:06:42"
+      "updated_at": "2026-05-10 04:46:11",
+      "instance_key": "desktop-t8to13o"
     }
   ],
   "config_backups": [
@@ -51,7 +52,8 @@
       "github_commit": null,
       "notes": null,
       "created_by": 1,
-      "created_at": "2026-05-08 21:16:20"
+      "created_at": "2026-05-08 21:16:20",
+      "instance_key": "desktop-t8to13o"
     }
   ],
   "device_actions": [
@@ -62,7 +64,8 @@
       "action": "device.create",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:02:41"
+      "created_at": "2026-05-08 21:02:41",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 2,
@@ -71,7 +74,8 @@
       "action": "device.update",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:03:35"
+      "created_at": "2026-05-08 21:03:35",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 3,
@@ -80,7 +84,8 @@
       "action": "device.update",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:04:03"
+      "created_at": "2026-05-08 21:04:03",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 5,
@@ -89,7 +94,8 @@
       "action": "device.update",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:06:42"
+      "created_at": "2026-05-08 21:06:42",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 7,
@@ -98,7 +104,8 @@
       "action": "device.command",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:10:04"
+      "created_at": "2026-05-08 21:10:04",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 10,
@@ -107,7 +114,8 @@
       "action": "device.command",
       "status": "success",
       "message": null,
-      "created_at": "2026-05-08 21:12:35"
+      "created_at": "2026-05-08 21:12:35",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 12,
@@ -116,7 +124,8 @@
       "action": "backup.pull",
       "status": "success",
       "message": "Template: Cisco IOS",
-      "created_at": "2026-05-08 21:16:20"
+      "created_at": "2026-05-08 21:16:20",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 22,
@@ -125,7 +134,8 @@
       "action": "backup.pull",
       "status": "failed",
       "message": "GitHub repository not found or private access is missing. Verify GIT_REMOTE_URL and GitHub credentials.",
-      "created_at": "2026-05-08 21:40:34"
+      "created_at": "2026-05-08 21:40:34",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 23,
@@ -134,7 +144,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 7",
-      "created_at": "2026-05-08 21:42:10"
+      "created_at": "2026-05-08 21:42:10",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 24,
@@ -143,7 +154,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 6",
-      "created_at": "2026-05-08 21:42:13"
+      "created_at": "2026-05-08 21:42:13",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 25,
@@ -152,7 +164,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 5",
-      "created_at": "2026-05-08 21:42:16"
+      "created_at": "2026-05-08 21:42:16",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 26,
@@ -161,7 +174,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 4",
-      "created_at": "2026-05-08 21:42:19"
+      "created_at": "2026-05-08 21:42:19",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 27,
@@ -170,7 +184,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 3",
-      "created_at": "2026-05-08 21:42:22"
+      "created_at": "2026-05-08 21:42:22",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 28,
@@ -179,7 +194,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 2",
-      "created_at": "2026-05-08 21:42:25"
+      "created_at": "2026-05-08 21:42:25",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 29,
@@ -188,7 +204,8 @@
       "action": "backup.pull",
       "status": "failed",
       "message": "GitHub repository not found or private access is missing. Verify GIT_REMOTE_URL and GitHub credentials.",
-      "created_at": "2026-05-08 21:42:47"
+      "created_at": "2026-05-08 21:42:47",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 30,
@@ -197,7 +214,8 @@
       "action": "backup.delete",
       "status": "success",
       "message": "Deleted backup 8",
-      "created_at": "2026-05-08 21:43:16"
+      "created_at": "2026-05-08 21:43:16",
+      "instance_key": "desktop-t8to13o"
     },
     {
       "id": 31,
@@ -206,7 +224,108 @@
       "action": "template.delete",
       "status": "success",
       "message": "H3C any",
-      "created_at": "2026-05-08 21:43:57"
+      "created_at": "2026-05-08 21:43:57",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 32,
+      "device_id": 1,
+      "user_id": 1,
+      "action": "device.update",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-10 04:46:11",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 33,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.create",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-10 04:46:14",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 34,
+      "device_id": null,
+      "user_id": 1,
+      "action": "backup.pull",
+      "status": "failed",
+      "message": "AggregateError",
+      "created_at": "2026-05-10 04:50:37",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 35,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.delete",
+      "status": "success",
+      "message": "Deleted device 2",
+      "created_at": "2026-05-10 04:54:38",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 36,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.delete",
+      "status": "success",
+      "message": "Deleted device 2",
+      "created_at": "2026-05-10 04:57:21",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 37,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.delete",
+      "status": "success",
+      "message": "Deleted device 2",
+      "created_at": "2026-05-10 04:59:29",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 38,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.create",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-10 05:07:47",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 39,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.delete",
+      "status": "success",
+      "message": "Deleted device 3",
+      "created_at": "2026-05-10 05:13:35",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 40,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.create",
+      "status": "success",
+      "message": null,
+      "created_at": "2026-05-10 05:31:16",
+      "instance_key": "desktop-t8to13o"
+    },
+    {
+      "id": 41,
+      "device_id": null,
+      "user_id": 1,
+      "action": "device.delete",
+      "status": "success",
+      "message": "Deleted device 4",
+      "created_at": "2026-05-10 05:34:20",
+      "instance_key": "desktop-t8to13o"
     }
   ],
   "vendor_templates": [
@@ -284,9 +403,9 @@
   "meta": {
     "nextIds": {
       "users": 2,
-      "devices": 2,
+      "devices": 5,
       "config_backups": 9,
-      "device_actions": 32,
+      "device_actions": 42,
       "vendor_templates": 7
     }
   }

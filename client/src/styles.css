@@ -52,6 +52,10 @@ h2 { margin: 0; font-size: 18px; }
 .statusDot.online { background: #18a058; box-shadow: 0 0 0 3px rgba(24, 160, 88, .18); }
 .statusDot.offline { background: #c23b2e; box-shadow: 0 0 0 3px rgba(194, 59, 46, .16); }
 .statusDot.checking { background: #d79b21; box-shadow: 0 0 0 3px rgba(215, 155, 33, .16); }
+.statusText { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; }
+.statusText.online { color: #0e7a3d; }
+.statusText.offline { color: #b13424; }
+.statusText.checking { color: #9b6a0e; }
 .form { display: grid; gap: 12px; }
 .field { display: grid; gap: 6px; }
 .field span { color: #4b5b68; font-size: 13px; font-weight: 700; }

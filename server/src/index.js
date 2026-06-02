@@ -1,16 +1,27 @@
 ﻿import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth.js';
 import deviceRoutes from './routes/devices.js';
 import backupRoutes from './routes/backups.js';
 import auditRoutes from './routes/audit.js';
-import agentRoutes from './routes/agent.js';
 import templateRoutes from './routes/templates.js';
 import { isUsingFallback, query } from './db.js';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+process.on('unhandledRejection', (error) => {
+  console.error('Unhandled promise rejection:', error);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught exception:', error);
+});
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
@@ -32,7 +43,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/devices', deviceRoutes);
 app.use('/api/backups', backupRoutes);
 app.use('/api/audit', auditRoutes);
-app.use('/api/agent', agentRoutes);
 app.use('/api/templates', templateRoutes);
 
 app.use((err, req, res, next) => {
