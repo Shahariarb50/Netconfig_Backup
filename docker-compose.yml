@@ -20,6 +20,12 @@ services:
       - mysql
     env_file:
       - ./server/.env
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: 12345678
+      DB_NAME: netconfig_backup
     ports:
       - "4001:4000"
 

@@ -621,101 +621,122 @@ let mysqlPool = mysql.createPool({
 let usingFallback = false;
 let setupPromise = null;
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function ensureMysqlSetup() {
   if (setupPromise) return setupPromise;
   setupPromise = (async () => {
-    const connection = await mysqlPool.getConnection();
-    try {
-      const statements = [
-        'ALTER TABLE devices ADD COLUMN instance_key VARCHAR(120) NULL',
-        'ALTER TABLE config_backups ADD COLUMN instance_key VARCHAR(120) NULL',
-        'ALTER TABLE device_actions ADD COLUMN instance_key VARCHAR(120) NULL',
-        'ALTER TABLE devices ADD COLUMN snmp_enabled TINYINT(1) NOT NULL DEFAULT 0',
-        'ALTER TABLE devices ADD COLUMN snmp_community VARCHAR(255) NULL',
-        'ALTER TABLE devices ADD COLUMN snmp_port INT NOT NULL DEFAULT 161',
-        'ALTER TABLE devices ADD COLUMN snmp_version VARCHAR(16) NOT NULL DEFAULT "2c"',
-        'ALTER TABLE config_backups ADD COLUMN snapshot_device_name VARCHAR(140) NULL',
-        'ALTER TABLE config_backups ADD COLUMN snapshot_ip_address VARCHAR(64) NULL',
-        'ALTER TABLE config_backups ADD COLUMN snapshot_vendor VARCHAR(80) NULL',
-        'ALTER TABLE config_backups ADD COLUMN snapshot_protocol VARCHAR(32) NULL',
-        'CREATE INDEX idx_devices_instance_key ON devices (instance_key)',
-        'CREATE INDEX idx_backups_instance_key ON config_backups (instance_key)',
-        'CREATE INDEX idx_actions_instance_key ON device_actions (instance_key)'
-      ];
+    const maxAttempts = Number(process.env.DB_CONNECT_RETRIES || 12);
+    const retryDelayMs = Number(process.env.DB_CONNECT_RETRY_DELAY_MS || 1000);
+    let lastError = null;
 
-      for (const statement of statements) {
-        try {
-          await connection.query(statement);
-        } catch (error) {
-          if (!['ER_DUP_FIELDNAME', 'ER_DUP_KEYNAME'].includes(error.code)) throw error;
-        }
-      }
-
-      await connection.query('UPDATE devices SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
-      await connection.query('UPDATE config_backups SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
-      await connection.query('UPDATE device_actions SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
-      await connection.query(`
-        UPDATE config_backups b
-        LEFT JOIN devices d ON d.id = b.device_id
-        SET
-          b.snapshot_device_name = COALESCE(b.snapshot_device_name, d.name),
-          b.snapshot_ip_address = COALESCE(b.snapshot_ip_address, d.ip_address),
-          b.snapshot_vendor = COALESCE(b.snapshot_vendor, d.vendor),
-          b.snapshot_protocol = COALESCE(b.snapshot_protocol, d.protocol)
-      `);
-      await connection.query('ALTER TABLE devices MODIFY instance_key VARCHAR(120) NOT NULL');
-      await connection.query('ALTER TABLE config_backups MODIFY instance_key VARCHAR(120) NOT NULL');
-      await connection.query('ALTER TABLE device_actions MODIFY instance_key VARCHAR(120) NOT NULL');
-      await connection.query('ALTER TABLE config_backups MODIFY device_id INT NULL');
-
-      const [foreignKeys] = await connection.query(`
-        SELECT CONSTRAINT_NAME
-        FROM information_schema.KEY_COLUMN_USAGE
-        WHERE TABLE_SCHEMA = DATABASE()
-          AND TABLE_NAME = 'config_backups'
-          AND COLUMN_NAME = 'device_id'
-          AND REFERENCED_TABLE_NAME = 'devices'
-      `);
-
-      for (const row of foreignKeys) {
-        await connection.query(`ALTER TABLE config_backups DROP FOREIGN KEY \`${row.CONSTRAINT_NAME}\``);
-      }
-
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      let connection;
       try {
-        await connection.query('ALTER TABLE config_backups ADD CONSTRAINT fk_config_backups_device FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE SET NULL');
+        connection = await mysqlPool.getConnection();
+        const statements = [
+          'ALTER TABLE devices ADD COLUMN instance_key VARCHAR(120) NULL',
+          'ALTER TABLE config_backups ADD COLUMN instance_key VARCHAR(120) NULL',
+          'ALTER TABLE device_actions ADD COLUMN instance_key VARCHAR(120) NULL',
+          'ALTER TABLE devices ADD COLUMN snmp_enabled TINYINT(1) NOT NULL DEFAULT 0',
+          'ALTER TABLE devices ADD COLUMN snmp_community VARCHAR(255) NULL',
+          'ALTER TABLE devices ADD COLUMN snmp_port INT NOT NULL DEFAULT 161',
+          'ALTER TABLE devices ADD COLUMN snmp_version VARCHAR(16) NOT NULL DEFAULT "2c"',
+          'ALTER TABLE config_backups ADD COLUMN snapshot_device_name VARCHAR(140) NULL',
+          'ALTER TABLE config_backups ADD COLUMN snapshot_ip_address VARCHAR(64) NULL',
+          'ALTER TABLE config_backups ADD COLUMN snapshot_vendor VARCHAR(80) NULL',
+          'ALTER TABLE config_backups ADD COLUMN snapshot_protocol VARCHAR(32) NULL',
+          'CREATE INDEX idx_devices_instance_key ON devices (instance_key)',
+          'CREATE INDEX idx_backups_instance_key ON config_backups (instance_key)',
+          'CREATE INDEX idx_actions_instance_key ON device_actions (instance_key)'
+        ];
+
+        for (const statement of statements) {
+          try {
+            await connection.query(statement);
+          } catch (error) {
+            if (!['ER_DUP_FIELDNAME', 'ER_DUP_KEYNAME'].includes(error.code)) throw error;
+          }
+        }
+
+        await connection.query('UPDATE devices SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+        await connection.query('UPDATE config_backups SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+        await connection.query('UPDATE device_actions SET instance_key = ? WHERE instance_key IS NULL OR instance_key = ""', [currentInstanceKey]);
+        await connection.query(`
+          UPDATE config_backups b
+          LEFT JOIN devices d ON d.id = b.device_id
+          SET
+            b.snapshot_device_name = COALESCE(b.snapshot_device_name, d.name),
+            b.snapshot_ip_address = COALESCE(b.snapshot_ip_address, d.ip_address),
+            b.snapshot_vendor = COALESCE(b.snapshot_vendor, d.vendor),
+            b.snapshot_protocol = COALESCE(b.snapshot_protocol, d.protocol)
+        `);
+        await connection.query('ALTER TABLE devices MODIFY instance_key VARCHAR(120) NOT NULL');
+        await connection.query('ALTER TABLE config_backups MODIFY instance_key VARCHAR(120) NOT NULL');
+        await connection.query('ALTER TABLE device_actions MODIFY instance_key VARCHAR(120) NOT NULL');
+        await connection.query('ALTER TABLE config_backups MODIFY device_id INT NULL');
+
+        const [foreignKeys] = await connection.query(`
+          SELECT CONSTRAINT_NAME
+          FROM information_schema.KEY_COLUMN_USAGE
+          WHERE TABLE_SCHEMA = DATABASE()
+            AND TABLE_NAME = 'config_backups'
+            AND COLUMN_NAME = 'device_id'
+            AND REFERENCED_TABLE_NAME = 'devices'
+        `);
+
+        for (const row of foreignKeys) {
+          await connection.query(`ALTER TABLE config_backups DROP FOREIGN KEY \`${row.CONSTRAINT_NAME}\``);
+        }
+
+        try {
+          await connection.query('ALTER TABLE config_backups ADD CONSTRAINT fk_config_backups_device FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE SET NULL');
+        } catch (error) {
+          if (error.code !== 'ER_DUP_KEYNAME') throw error;
+        }
+
+        const templateSql = `
+          INSERT INTO vendor_templates
+            (name, vendor, device_type, paging_commands, backup_commands, restore_mode_command, save_command, notes)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          ON DUPLICATE KEY UPDATE
+            name = VALUES(name),
+            paging_commands = VALUES(paging_commands),
+            backup_commands = VALUES(backup_commands),
+            restore_mode_command = VALUES(restore_mode_command),
+            save_command = VALUES(save_command),
+            notes = VALUES(notes)
+        `;
+
+        for (const template of seedTemplates) {
+          await connection.query(templateSql, [
+            template.name,
+            template.vendor,
+            template.device_type,
+            template.paging_commands,
+            template.backup_commands,
+            template.restore_mode_command,
+            template.save_command,
+            template.notes
+          ]);
+        }
+        return;
       } catch (error) {
-        if (error.code !== 'ER_DUP_KEYNAME') throw error;
+        lastError = error;
+        if (!shouldFallback(error) || attempt === maxAttempts) throw error;
+        await sleep(retryDelayMs);
+        continue;
+      } finally {
+        if (connection) connection.release();
       }
-
-      const templateSql = `
-        INSERT INTO vendor_templates
-          (name, vendor, device_type, paging_commands, backup_commands, restore_mode_command, save_command, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-          name = VALUES(name),
-          paging_commands = VALUES(paging_commands),
-          backup_commands = VALUES(backup_commands),
-          restore_mode_command = VALUES(restore_mode_command),
-          save_command = VALUES(save_command),
-          notes = VALUES(notes)
-      `;
-
-      for (const template of seedTemplates) {
-        await connection.query(templateSql, [
-          template.name,
-          template.vendor,
-          template.device_type,
-          template.paging_commands,
-          template.backup_commands,
-          template.restore_mode_command,
-          template.save_command,
-          template.notes
-        ]);
-      }
-    } finally {
-      connection.release();
     }
-  })();
+    throw lastError;
+  })().catch((error) => {
+    setupPromise = null;
+    throw error;
+  });
   return setupPromise;
 }
 

@@ -49,6 +49,8 @@ Client: `http://localhost:5173`
 
 API: `http://localhost:4000`
 
+Docker frontend: `http://localhost:8081`
+
 ## First Admin
 
 When no users exist, call:
