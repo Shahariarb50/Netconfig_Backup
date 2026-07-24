@@ -1,3 +1,13 @@
+-- =========================================================
+-- Application DB user (matches ./server/.env DB_USER/DB_PASSWORD)
+-- =========================================================
+CREATE USER IF NOT EXISTS 'user'@'%' IDENTIFIED BY '12345678';
+GRANT ALL PRIVILEGES ON netconfig_backup.* TO 'user'@'%';
+FLUSH PRIVILEGES;
+
+-- =========================================================
+-- Tables
+-- =========================================================
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
